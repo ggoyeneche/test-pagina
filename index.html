@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Próximamente</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #7c5cfc;
+      --accent2: #fc5c9c;
+      --text: #f0f0f8;
+      --muted: #888;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fondo con gradiente animado */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(124, 92, 252, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(252, 92, 156, 0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(92, 172, 252, 0.08) 0%, transparent 70%);
+      animation: bgPulse 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes bgPulse {
+      from { opacity: 0.7; }
+      to   { opacity: 1; }
+    }
+
+    /* Partículas / puntos de fondo */
+    .dots {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      animation: dotsMove 20s linear infinite;
+    }
+
+    @keyframes dotsMove {
+      from { background-position: 0 0; }
+      to   { background-position: 40px 40px; }
+    }
+
+    /* Contenedor principal */
+    .card {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3.5rem 4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      max-width: 640px;
+      width: 90%;
+      box-shadow:
+        0 0 0 1px rgba(124, 92, 252, 0.15),
+        0 40px 80px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.8s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Ícono / engranaje animado */
+    .icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 90px;
+      height: 90px;
+      margin-bottom: 2rem;
+    }
+
+    .icon-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--bg), var(--bg)) padding-box,
+        linear-gradient(135deg, var(--accent), var(--accent2)) border-box;
+      animation: spin 6s linear infinite;
+    }
+
+    .icon-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px dashed rgba(124, 92, 252, 0.3);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .icon-wrap svg {
+      position: relative;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      fill: none;
+      stroke: url(#grad);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Título */
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fff 30%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Barra de progreso */
+    .progress-wrap {
+      margin-bottom: 2.5rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 12px rgba(124, 92, 252, 0.6);
+      animation: progressLoad 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation-delay: 0.6s;
+    }
+
+    @keyframes progressLoad {
+      to { width: 65%; }
+    }
+
+    /* Chips de estado */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .chip.done {
+      border-color: rgba(124, 252, 180, 0.25);
+      color: #6efab4;
+      background: rgba(110, 250, 180, 0.06);
+    }
+
+    .chip.active {
+      border-color: rgba(124, 92, 252, 0.4);
+      color: #a78bfa;
+      background: rgba(124, 92, 252, 0.08);
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .chip.active .chip-dot {
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+
+    /* Contador (timer) */
+    .timer {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .timer-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .timer-num {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #fff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      min-width: 2.5ch;
+      text-align: center;
+    }
+
+    .timer-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .timer-sep {
+      font-size: 2rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.2);
+      align-self: center;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Formulario de notificación */
+    .notify-form {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .notify-form input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.75rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .notify-form input::placeholder { color: var(--muted); }
+
+    .notify-form input:focus {
+      border-color: rgba(124, 92, 252, 0.5);
+      box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.12);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(124, 92, 252, 0.35);
+      white-space: nowrap;
+    }
+
+    .btn:hover  { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124, 92, 252, 0.45); }
+    .btn:active { opacity: 1;   transform: translateY(0); }
+
+    .success-msg {
+      display: none;
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      color: #6efab4;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 2rem;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.2);
+    }
+
+    footer a {
+      color: rgba(124, 92, 252, 0.7);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <div class="dots"></div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%"   stop-color="#7c5cfc"/>
+        <stop offset="100%" stop-color="#fc5c9c"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="card">
+
+    <div class="icon-wrap">
+      <div class="icon-ring"></div>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+    </div>
+
+    <h1>Estamos construyendo<br>algo increíble</h1>
+
+    <p>Nuestro sitio está en pleno desarrollo. Pronto tendremos algo que te va a sorprender.<br>Dejanos tu mail y te avisamos cuando lancemos.</p>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progreso</span>
+        <span id="pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="fill"></div>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip done"><span class="chip-dot"></span>Diseño UI</span>
+      <span class="chip done"><span class="chip-dot"></span>Arquitectura</span>
+      <span class="chip done"><span class="chip-dot"></span>Backend</span>
+      <span class="chip active"><span class="chip-dot"></span>Frontend</span>
+      <span class="chip"><span class="chip-dot"></span>Testing</span>
+      <span class="chip"><span class="chip-dot"></span>Lanzamiento</span>
+    </div>
+
+    <div class="timer" aria-label="Cuenta regresiva">
+      <div class="timer-block">
+        <span class="timer-num" id="d">00</span>
+        <span class="timer-label">Días</span>
+      </div>
+      <span class="timer-sep">:</span>
+      <div class="timer-block">
+        <span class="timer-num" id="h">00</span>
+        <span class="timer-label">Horas</span>
+      </div>
+      <span class="timer-sep">:</span>
+      <div class="timer-block">
+        <span class="timer-num" id="m">00</span>
+        <span class="timer-label">Min</span>
+      </div>
+      <span class="timer-sep">:</span>
+      <div class="timer-block">
+        <span class="timer-num" id="s">00</span>
+        <span class="timer-label">Seg</span>
+      </div>
+    </div>
+
+    <form class="notify-form" onsubmit="handleSubmit(event)">
+      <input type="email" placeholder="tu@email.com" required aria-label="Email" />
+      <button type="submit" class="btn">Avisame</button>
+    </form>
+    <p class="success-msg" id="ok">Genial, te avisamos cuando lancemos!</p>
+
+  </div>
+
+  <footer>
+    &copy; <span id="year"></span> &mdash; Sitio en construcción
+  </footer>
+
+  <script>
+    // Año dinámico
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Contador de progreso animado
+    const fill = document.getElementById('fill');
+    const pct  = document.getElementById('pct');
+    const TARGET = 65;
+    let current = 0;
+
+    fill.addEventListener('animationend', () => {
+      current = TARGET;
+      pct.textContent = TARGET + '%';
+    });
+
+    const animPct = () => {
+      const stepMs = 2500 / TARGET;
+      const t = setInterval(() => {
+        current++;
+        pct.textContent = current + '%';
+        if (current >= TARGET) clearInterval(t);
+      }, stepMs + 10);
+    };
+    setTimeout(animPct, 600);
+
+    // Cuenta regresiva hacia fecha de lanzamiento
+    const launch = new Date();
+    launch.setDate(launch.getDate() + 30); // 30 días desde hoy
+
+    const pad = n => String(n).padStart(2, '0');
+
+    function tick() {
+      const diff = launch - Date.now();
+      if (diff <= 0) {
+        ['d','h','m','s'].forEach(id => document.getElementById(id).textContent = '00');
+        return;
+      }
+      const days  = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins  = Math.floor((diff % 3600000) / 60000);
+      const secs  = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('d').textContent = pad(days);
+      document.getElementById('h').textContent = pad(hours);
+      document.getElementById('m').textContent = pad(mins);
+      document.getElementById('s').textContent = pad(secs);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    // Formulario de notificación
+    function handleSubmit(e) {
+      e.preventDefault();
+      const ok = document.getElementById('ok');
+      ok.style.display = 'block';
+      e.target.reset();
+      setTimeout(() => { ok.style.display = 'none'; }, 4000);
+    }
+  </script>
+
+</body>
+</html>
